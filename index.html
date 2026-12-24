@@ -55,9 +55,9 @@ const CONFIG = {
    FP (pain tolerance) soaks damage first and recovers; EP (life) does not. */
 const HEROES = {
   harcos: {
-    sprite: 'harcos', name: 'BLINKY', cls: 'HARCOS', element: 'thunder',
+    sprite: 'harcos', name: 'TRB A HARCI DÜHÖNGŐ', cls: 'TÖRPE HARCOS', hh: 40, element: 'thunder',
     ep: 44, fp: 60, speed: 1.35, power: 1.0, vialMax: 6, levels: [1, 3, 6],
-    combo: 'sword1', air: 'swordAir', dash: 'swordDash', blurb: 'MEGBÍZHATÓ PENGE. VIHART SZÓLÍT.',
+    combo: 'sword1', air: 'swordAir', dash: 'swordDash', blurb: 'DÜHÖNGŐ CSATABÁRD. VIHART SZÓLÍT.',
   },
   tuzmago: {
     sprite: 'tuzmago', name: 'KAZÁN', cls: 'TŰZVARÁZSLÓ', element: 'fire',
@@ -464,8 +464,8 @@ const PAL = {
   dark:   ramp('#181424 #2c2840 #484460 #706c8c'), teal:   ramp('#0c2c38 #18505c #2c8080 #60b8a0'),
   flame:  ramp('#782010 #d04818 #f89828 #fcec80'), obsid:  ramp('#140c20 #2c1c40 #503468 #9060a8'),
   wood:   ramp('#3c2418 #6c4428 #9c6c3c #c89c5c'), iron:   ramp('#24242c #44444c #70707c #a8a8b0'),
-  hairBr: ramp('#28141c #4c2420 #7c4028 #ac6838'), beard:  ramp('#982810 #e05418 #fc8830 #fcc868'),
-  hairBlk:ramp('#0c0c18 #1c1c30 #343450 #585c80'), white:  ramp('#6c6c8c #a8a8c0 #dcdce8 #ffffff'),
+  beard:  ramp('#982810 #e05418 #fc8830 #fcc868'),
+  blond:  ramp('#7c4818 #b87c28 #e8b848 #fcec98'), hairBlk:ramp('#0c0c18 #1c1c30 #343450 #585c80'), white:  ramp('#6c6c8c #a8a8c0 #dcdce8 #ffffff'),
   drakeR: ramp('#501420 #942428 #d04c30 #f49048'), bellyR: ramp('#8c4830 #cc8448 #f0c070 #fcecb0'),
   drakeB: ramp('#141c54 #28449c #3c80cc #78ccec'), bellyB: ramp('#506088 #80a0b8 #b8d8dc #ecfcf4'),
   green:  ramp('#143820 #286430 #48943c #88cc58'), purple: ramp('#2c1448 #502478 #8044ac #b880dc'),
@@ -587,6 +587,12 @@ const WEAPONS = {
     const d = vec(a, S), n = vec(a + 90, S), q = (t, u = 0) => [h[0] + d[0] * t + n[0] * u, h[1] + d[1] * t + n[1] * u];
     b.limb([[...q(-20), 1 * S], [...q(26), 1 * S]], PAL.wood); b.poly([q(25, -2.4), q(36), q(25, 2.4)], PAL.steel[2]);
   } },
+  battleaxe: { len: 28, paint(b, h, a, S) {                // double-bitted
+    const d = vec(a, S), n = vec(a - 90, S), q = (t, u = 0) => [h[0] + d[0] * t + n[0] * u, h[1] + d[1] * t + n[1] * u];
+    b.limb([[...q(-8), 1.4 * S], [...q(28), 1.4 * S]], PAL.wood);
+    for (const k of [1, -1]) b.poly([q(18, k), q(13, 9 * k), q(20, 11.5 * k), q(29, 9 * k), q(25, k)], (x, y) => { const u = Math.abs((x - h[0]) * n[0] + (y - h[1]) * n[1]) / S / S; return PAL.steel[u > 8.6 ? 3 : u > 5 ? 2 : 1]; });
+    b.limb([[...q(19), 1.9 * S], [...q(24), 1.9 * S]], PAL.gold);
+  } },
   club: { len: 20, paint(b, h, a, S) {
     const d = vec(a, S), n = vec(a + 90, S), q = (t, u = 0) => [h[0] + d[0] * t + n[0] * u, h[1] + d[1] * t + n[1] * u];
     b.limb([[...q(-3), 1.4 * S], [...q(8), 1.8 * S], [...q(19), 3.8 * S]], PAL.wood);
@@ -654,6 +660,12 @@ const HEADS = {
     b.limb([[...hp(-1.4, -1.6), 1.3 * S], [...hp(1.6, -3.8), 3.3 * S], [...hp(3.6 - p.sway * .15, -8.4), 3.4 * S], [...hp(3.4 - p.sway * .35, -14), 1.2 * S]], beard);
     b.line(...hp(1.8, -2), ...hp(5, -2), beard[3]); b.line(...hp(1.8, 1.8), ...hp(4.4, 1.6), beard[1]); eye(b, hp);
     b.px(...hp(-1.6, .4), PAL.skin[0]); b.px(...hp(-1.6, -.4), PAL.skin[0]); b.px(...hp(-1, 4), PAL.skin[3]); b.px(...hp(0, 4), rgb('#fff4e0')); } }),
+  dwarf:  beard => ({ headgear: (b, hp, S, p) => {
+    b.limb([[...hp(-1.6, -2), 1.8 * S], [...hp(1.4, -4.4), 3.8 * S], [...hp(3 - p.sway * .15, -9), 3.8 * S], [...hp(2.6 - p.sway * .35, -15), 1.6 * S]], beard);
+    b.line(...hp(1.6, -2.2), ...hp(5, -2.8), beard[3]); b.line(...hp(2.4 - p.sway * .25, -12.6), ...hp(4.6 - p.sway * .25, -12.4), PAL.gold[2]);
+    eye(b, hp); b.limb([[...hp(4.4, -1), 1.3 * S]], PAL.tan);
+    b.limb([[...hp(-2.4, 4), 3.4 * S], [...hp(1.2, 4.8), 3.1 * S]], PAL.steel); b.line(...hp(-5, 2.8), ...hp(4.6, 3), PAL.gold[2]);
+    b.limb([[...hp(-3.4, 5.4), 1.7 * S], [...hp(-6.6, 7.4), 1.3 * S], [...hp(-7.4, 11.6), .6 * S]], PAL.bone); b.limb([[...hp(3, 6), 1.4 * S], [...hp(5.6, 8), 1.1 * S], [...hp(5.4, 11.6), .6 * S]], PAL.bone); } }),
   hood:   (cl, mask) => ({ headgear: (b, hp, S) => { b.limb([[...hp(2.6, -2.8), 2.7 * S]], mask); b.limb([[...hp(-4, -3), 2.6 * S], [...hp(-2.6, 2), 4.4 * S], [...hp(1.8, 5), 2.2 * S]], cl); b.px(...hp(2.6, .8), rgb('#c8f8fc')); b.px(...hp(3.6, .8), rgb('#c8f8fc')); } }),
   ork:    helm => ({ headgear: (b, hp, S) => {
     b.limb([[...hp(2.2, -3.6), 2.8 * S], [...hp(4, -3.4), 1.9 * S]], helm.skin); b.poly([hp(-1, 1), hp(-7, 4), hp(-2, -2)], helm.skin[1]);
@@ -672,8 +684,9 @@ const HEADS = {
 
 /* ---- characters ---- */
 const CHARACTERS = {
-  harcos: { skin: PAL.tan, legs: PAL.tan, boots: PAL.leather, top: PAL.tan, style: 'bare', bracer: PAL.steel, belt: PAL.leather, buckle: PAL.gold, skirt: PAL.blue, pauldron: PAL.steel, strap: PAL.leather, cape: PAL.red,
-    weapon: WEAPONS.sword, smear: ramp('#6890d8 #98c8f8 #d8f0fc #ffffff'), chest: 8.2, thick: 1.06, ...HEADS.mane(PAL.hairBr, PAL.gold), set: () => ({ ...COMMON(140, [-22, 66]), ...SLASH(), ...HERO_EXTRA() }) },
+  harcos: { skin: PAL.tan, legs: PAL.leather, boots: PAL.iron, top: PAL.tan, style: 'bare', bracer: PAL.steel, belt: PAL.leather, buckle: PAL.gold, skirt: PAL.blue, pauldron: PAL.steel, strap: PAL.leather,
+    leg: .62, torso: .84, arm: .95, thick: 1.32, chest: 7.4, headScale: 1.12, noNeck: true, headAt: 41,
+    weapon: WEAPONS.battleaxe, smear: ramp('#6890d8 #98c8f8 #d8f0fc #ffffff'), ...HEADS.dwarf(PAL.blond), set: () => ({ ...COMMON(98, [-26, 48]), ...SLASH(), ...HERO_EXTRA() }) },
   tuzmago: { skin: PAL.skin, legs: PAL.red, boots: PAL.leather, top: PAL.red, sleeve: PAL.red, bracer: PAL.gold, hand: PAL.skin, robe: PAL.red, trim: PAL.gold, belt: PAL.gold, thick: .98, chest: 7.8,
     weapon: WEAPONS.staff, smear: ramp('#c03818 #f07820 #fcc840 #fffcd0'), ...HEADS.bald(PAL.beard), set: () => ({ ...COMMON(168, [6, 70]), ...SLASH(), ...HERO_EXTRA() }) },
   fejvadasz: { skin: PAL.skin, legs: PAL.dark, boots: PAL.leather, top: PAL.teal, sleeve: PAL.dark, bracer: PAL.leather, belt: PAL.leather, buckle: PAL.steel, strap: PAL.leather, cape: PAL.teal, thick: .92,
@@ -740,7 +753,7 @@ function bakeSprites() {
   for (const [key, c] of Object.entries(CHARACTERS)) {
     const S = c.scale || 1, big = Math.max(1, S), w = Math.round(136 * big), h = Math.round(112 * big + (S > 1.2 ? 14 : 0)), ax = Math.round(62 * big), ay = Math.round(100 * big), anims = {};
     for (const [n, a] of Object.entries(c.set())) anims[n] = { n: a.f.length, fps: a.fps, loop: a.loop, paint: (b, i) => paintHumanoid(b, c, a.f[i], ax, ay) };
-    Assets.bake(key, { w, h, ax, ay, anims, head: Math.round(47 * S) });
+    Assets.bake(key, { w, h, ax, ay, anims, head: Math.round((c.headAt || 47) * S) });
   }
   for (const [key, c] of Object.entries(DRAKES)) {
     const anims = {}; for (const [n, a] of Object.entries(DRAKE_ANIMS)) anims[n] = { n: a.f.length, fps: a.fps, loop: a.loop, paint: (b, i) => paintDrake(b, c, a.f[i], 64, 78) };
@@ -962,7 +975,7 @@ function drawShadow(g, x, y, w) { if (w <= 0) return; g.fillStyle = 'rgba(10,4,2
 class Player extends Actor {
   constructor(world, run) {
     const h = HEROES[run.hero];
-    super(world, { sprite: h.sprite, def: h, run, x: -20, z: laneZ(.5), blink: true, downTime: 26, getupInv: 80, hw: 8, hh: 46 });
+    super(world, { sprite: h.sprite, def: h, run, x: -20, z: laneZ(.5), blink: true, downTime: 26, getupInv: 80, hw: 8, hh: h.hh || 46 });
     this.hp = run.ep; this.buf = { attack: 0, jump: 0, magic: 0 }; this.running = 0; this.tapT = 0; this.tapDir = 0; this.regenT = 0; this.chain = 0; this.chainT = 0; this.charge = 0;
   }
   readInput() {
