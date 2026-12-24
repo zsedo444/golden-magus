@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="hu">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
@@ -11,7 +11,7 @@
 </style>
 </head>
 <body>
-<canvas id="game" width="384" height="216" tabindex="0" aria-label="Golden Magus, a side-scrolling beat 'em up"></canvas>
+<canvas id="game" width="384" height="216" tabindex="0" aria-label="Golden Magus, oldalnézetes verekedős játék"></canvas>
 <script>
 'use strict';
 /* ============================================================================
@@ -55,19 +55,19 @@ const CONFIG = {
    FP (pain tolerance) soaks damage first and recovers; EP (life) does not. */
 const HEROES = {
   harcos: {
-    sprite: 'harcos', name: 'THARN', cls: 'HARCOS', en: 'WARRIOR', element: 'thunder',
+    sprite: 'harcos', name: 'BLINKY', cls: 'HARCOS', element: 'thunder',
     ep: 44, fp: 60, speed: 1.35, power: 1.0, vialMax: 6, levels: [1, 3, 6],
-    combo: 'sword1', air: 'swordAir', dash: 'swordDash', blurb: 'BALANCED BLADE. CALLS THE STORM.',
+    combo: 'sword1', air: 'swordAir', dash: 'swordDash', blurb: 'MEGBÍZHATÓ PENGE. VIHART SZÓLÍT.',
   },
   tuzmago: {
-    sprite: 'tuzmago', name: 'ILVARA', cls: 'TŰZVARÁZSLÓ', en: 'FIRE MAGE', element: 'fire',
+    sprite: 'tuzmago', name: 'KAZÁN', cls: 'TŰZVARÁZSLÓ', element: 'fire',
     ep: 32, fp: 48, speed: 1.3, power: 0.85, vialMax: 9, levels: [1, 2, 4, 6, 9],
-    combo: 'staff1', air: 'staffAir', dash: 'staffDash', blurb: 'FRAIL, BUT HER FIRE REACHES FURTHEST.',
+    combo: 'staff1', air: 'staffAir', dash: 'staffDash', blurb: 'TÖRÉKENY, DE TÜZE MINDENT ELEMÉSZT.',
   },
   fejvadasz: {
-    sprite: 'fejvadasz', name: 'RASK', cls: 'FEJVADÁSZ', en: 'HEADHUNTER', element: 'frost',
+    sprite: 'fejvadasz', name: 'ANICO YON WICK', cls: 'FEJVADÁSZ', element: 'frost',
     ep: 38, fp: 52, speed: 1.6, power: 0.9, vialMax: 7, levels: [1, 2, 4, 7],
-    combo: 'knife1', air: 'knifeAir', dash: 'knifeDash', blurb: 'FAST TWIN BLADES. BREATH OF WINTER.',
+    combo: 'knife1', air: 'knifeAir', dash: 'knifeDash', blurb: 'GYORS IKERPENGÉK. A TÉL LEHELETE.',
   },
 };
 const HERO_IDS = Object.keys(HEROES);
@@ -111,23 +111,23 @@ for (const m of Object.values(MOVES)) m.dur = m.timing.reduce((a, b) => a + b, 0
 
 const ENEMIES = {
   ork:     { sprite:'ork',      name:'ORK',        hp:34,  speed:.72, reach:32, hw:9,  hh:46, poise:0,  moves:['orkClub','orkClub','orkSmash'], cool:[50,110], score:100, drop:.35 },
-  orkVet:  { sprite:'orkVet',   name:'ORK VETERAN',hp:54,  speed:.85, reach:34, hw:9,  hh:46, poise:10, moves:['orkClub','orkSmash'],           cool:[40,90],  score:200, drop:.5 },
-  raider:  { sprite:'raider',   name:'RAIDER',     hp:28,  speed:1.0, reach:50, hw:8,  hh:46, poise:0,  moves:['spear'],                        cool:[45,100], score:150, drop:.35 },
-  skeleton:{ sprite:'skeleton', name:'BONE GUARD', hp:36,  speed:.9,  reach:36, hw:8,  hh:46, poise:0,  moves:['boneCut','boneCut','boneRise'], cool:[35,85],  score:150, drop:.35 },
+  orkVet:  { sprite:'orkVet',   name:'ORK VETERÁN',hp:54,  speed:.85, reach:34, hw:9,  hh:46, poise:10, moves:['orkClub','orkSmash'],           cool:[40,90],  score:200, drop:.5 },
+  raider:  { sprite:'raider',   name:'MARTALÓC',     hp:28,  speed:1.0, reach:50, hw:8,  hh:46, poise:0,  moves:['spear'],                        cool:[45,100], score:150, drop:.35 },
+  skeleton:{ sprite:'skeleton', name:'CSONTŐR', hp:36,  speed:.9,  reach:36, hw:8,  hh:46, poise:0,  moves:['boneCut','boneCut','boneRise'], cool:[35,85],  score:150, drop:.35 },
   ogre:    { sprite:'ogre',     name:'OGRE',       hp:130, speed:.55, reach:48, hw:14, hh:62, poise:26, moves:['ogreSwing','ogreSwing','ogreSlam'], cool:[50,90], score:800, drop:1, big:true },
-  boss:    { sprite:'boss',     name:'KHARVOS, THE OBSIDIAN KNIGHT', hp:430, speed:.85, reach:58, hw:13, hh:64, poise:44, moves:['bossCut1'], cool:[40,80], score:5000, drop:0, big:true, boss:true },
+  boss:    { sprite:'boss',     name:'OPTIMUS MINE', hp:430, speed:.85, reach:58, hw:13, hh:64, poise:44, moves:['bossCut1'], cool:[40,80], score:5000, drop:0, big:true, boss:true },
 };
 
 const MOUNTS = {
-  fire:  { sprite:'drakeFire',  name:'FIRE DRAKE',  speed:1.7, run:2.7, breath:'stream', windup:9,  hold:40, cd:18, dmg:6,  reach:86 },
-  storm: { sprite:'drakeStorm', name:'STORM DRAKE', speed:1.8, run:2.9, breath:'bolt',   windup:12, hold:14, cd:20, dmg:18, reach:200 },
+  fire:  { sprite:'drakeFire',  name:'TŰZSÁRKÁNY',  speed:1.7, run:2.7, breath:'stream', windup:9,  hold:40, cd:18, dmg:6,  reach:86 },
+  storm: { sprite:'drakeStorm', name:'VIHARSÁRKÁNY', speed:1.8, run:2.9, breath:'bolt',   windup:12, hold:14, cd:20, dmg:18, reach:200 },
 };
 
 /* Stages. A wave starts when the camera reaches `at` and locks the screen.
    subs = reinforcements; each sub starts when enemies alive <= `when`.
    Unit: [type, side(-1 left / 1 right), lane 0..1, delay, extra] */
 const STAGES = [
-  { id:'ruins', title:'STAGE 1', name:'RUINS OF THE OLD EMPIRE', length:1720, music:'march', tokens:1,
+  { id:'ruins', title:'1. PÁLYA', name:'AZ ÓBIRODALOM ROMJAI', length:1720, music:'march', tokens:1,
     pickups:[['vial',250,.5],['vial',470,.2],['food',900,.7],['vial',930,.3],['vial',1290,.6]],
     waves:[
       { at:60,   subs:[ { list:[['ork',1,.3,0],['ork',1,.7,30]] }, { when:1, list:[['ork',-1,.5,0]] } ] },
@@ -135,7 +135,7 @@ const STAGES = [
       { at:800,  subs:[ { list:[['rider',1,.5,0,'fire'],['ork',1,.2,50]] }, { when:1, list:[['raider',-1,.3,0],['raider',1,.8,20]] } ] },
       { at:1336, tokens:2, subs:[ { list:[['ogre',1,.5,0],['ork',-1,.3,60]] }, { when:1, list:[['orkVet',1,.2,0],['raider',-1,.8,30]] } ] },
     ] },
-  { id:'citadel', title:'STAGE 2', name:'THE OBSIDIAN CITADEL', length:1900, music:'citadel', tokens:2,
+  { id:'citadel', title:'2. PÁLYA', name:'AZ OBSZIDIÁNFELLEGVÁR', length:1900, music:'citadel', tokens:2,
     pickups:[['vial',220,.4],['food',620,.3],['vial',650,.8],['vial',1080,.5],['food',1400,.4],['vial',1430,.2],['vial',1450,.7]],
     waves:[
       { at:60,   subs:[ { list:[['skeleton',1,.3,0],['skeleton',1,.7,20],['raider',-1,.5,60]] }, { when:1, list:[['skeleton',-1,.3,0],['orkVet',1,.6,20]] } ] },
@@ -144,7 +144,7 @@ const STAGES = [
       { at:1516, music:'boss', subs:[ { list:[['boss',1,.5,30]] } ] },
     ] },
 ];
-const CAMP = { id:'camp', title:'CAMPFIRE', name:'', length:384, music:'camp', bonusFrames:960 };
+const CAMP = { id:'camp', title:'TÁBORTŰZ', name:'', length:384, music:'camp', bonusFrames:960 };
 
 /* Total spell damage by level (index 0 = level 1); boss takes a share. */
 const SPELL_DAMAGE = [18, 36, 62, 95, 140];
@@ -165,7 +165,8 @@ const makeCanvas = (w, h) => { const c = document.createElement('canvas'); c.wid
 const Input = (() => {
   const MAP = {
     KeyA:'left', ArrowLeft:'left', KeyD:'right', ArrowRight:'right', KeyW:'up', ArrowUp:'up', KeyS:'down', ArrowDown:'down',
-    KeyJ:'attack', KeyZ:'attack', KeyK:'jump', KeyX:'jump', Space:'jump', KeyL:'magic', KeyC:'magic',
+    KeyJ:'attack', KeyZ:'attack', KeyY:'attack',   // Y and Z swap places on QWERTZ keyboards
+    KeyK:'jump', KeyX:'jump', Space:'jump', KeyL:'magic', KeyC:'magic',
     Enter:'start', NumpadEnter:'start', KeyP:'pause', Escape:'pause', KeyM:'mute', KeyB:'debug',
   };
   const PAD = { 0:'jump', 1:'magic', 2:'attack', 3:'magic', 9:'start', 12:'up', 13:'down', 14:'left', 15:'right' };
@@ -463,7 +464,7 @@ const PAL = {
   dark:   ramp('#181424 #2c2840 #484460 #706c8c'), teal:   ramp('#0c2c38 #18505c #2c8080 #60b8a0'),
   flame:  ramp('#782010 #d04818 #f89828 #fcec80'), obsid:  ramp('#140c20 #2c1c40 #503468 #9060a8'),
   wood:   ramp('#3c2418 #6c4428 #9c6c3c #c89c5c'), iron:   ramp('#24242c #44444c #70707c #a8a8b0'),
-  hairBr: ramp('#28141c #4c2420 #7c4028 #ac6838'), hairRed:ramp('#500c18 #a02418 #e05820 #fca048'),
+  hairBr: ramp('#28141c #4c2420 #7c4028 #ac6838'), beard:  ramp('#982810 #e05418 #fc8830 #fcc868'),
   hairBlk:ramp('#0c0c18 #1c1c30 #343450 #585c80'), white:  ramp('#6c6c8c #a8a8c0 #dcdce8 #ffffff'),
   drakeR: ramp('#501420 #942428 #d04c30 #f49048'), bellyR: ramp('#8c4830 #cc8448 #f0c070 #fcecb0'),
   drakeB: ramp('#141c54 #28449c #3c80cc #78ccec'), bellyB: ramp('#506088 #80a0b8 #b8d8dc #ecfcf4'),
@@ -649,8 +650,10 @@ const eye = (b, hp, c = rgb('#140c18')) => { b.px(...hp(2.6, .4), c); b.px(...hp
 const HEADS = {
   mane:   (hair, band) => ({ headBack: (b, hp, S, p) => b.limb([[...hp(-2, 3), 4.6 * S], [...hp(-5 - p.sway * .2, -3), 3.8 * S], [...hp(-7 - p.sway * .5, -9), 1.6 * S]], hair),
     headgear: (b, hp, S) => { eye(b, hp); b.limb([[...hp(-3.2, .5), 3 * S], [...hp(-1.4, 4), 3.4 * S], [...hp(2.2, 4.6), 2 * S]], hair); if (band) { b.line(...hp(-4, 2.4), ...hp(4.6, 2.2), band[2]); b.line(...hp(-4, 1.6), ...hp(4.6, 1.5), band[1]); } } }),
-  long:   hair => ({ headBack: (b, hp, S, p) => b.limb([[...hp(-2, 2), 5 * S], [...hp(-6 - p.sway * .4, -7), 4.2 * S], [...hp(-9 - p.sway * .9, -15), 1.4 * S]], hair),
-    headgear: (b, hp, S) => { eye(b, hp); b.limb([[...hp(-3, -1), 2.8 * S], [...hp(-1.6, 4), 3.4 * S], [...hp(2.8, 4), 1.9 * S]], hair); b.limb([[...hp(2.4, 3.6), 1.1 * S]], PAL.gold); } }),
+  bald:   beard => ({ headgear: (b, hp, S, p) => {
+    b.limb([[...hp(-1.4, -1.6), 1.3 * S], [...hp(1.6, -3.8), 3.3 * S], [...hp(3.6 - p.sway * .15, -8.4), 3.4 * S], [...hp(3.4 - p.sway * .35, -14), 1.2 * S]], beard);
+    b.line(...hp(1.8, -2), ...hp(5, -2), beard[3]); b.line(...hp(1.8, 1.8), ...hp(4.4, 1.6), beard[1]); eye(b, hp);
+    b.px(...hp(-1.6, .4), PAL.skin[0]); b.px(...hp(-1.6, -.4), PAL.skin[0]); b.px(...hp(-1, 4), PAL.skin[3]); b.px(...hp(0, 4), rgb('#fff4e0')); } }),
   hood:   (cl, mask) => ({ headgear: (b, hp, S) => { b.limb([[...hp(2.6, -2.8), 2.7 * S]], mask); b.limb([[...hp(-4, -3), 2.6 * S], [...hp(-2.6, 2), 4.4 * S], [...hp(1.8, 5), 2.2 * S]], cl); b.px(...hp(2.6, .8), rgb('#c8f8fc')); b.px(...hp(3.6, .8), rgb('#c8f8fc')); } }),
   ork:    helm => ({ headgear: (b, hp, S) => {
     b.limb([[...hp(2.2, -3.6), 2.8 * S], [...hp(4, -3.4), 1.9 * S]], helm.skin); b.poly([hp(-1, 1), hp(-7, 4), hp(-2, -2)], helm.skin[1]);
@@ -671,8 +674,8 @@ const HEADS = {
 const CHARACTERS = {
   harcos: { skin: PAL.tan, legs: PAL.tan, boots: PAL.leather, top: PAL.tan, style: 'bare', bracer: PAL.steel, belt: PAL.leather, buckle: PAL.gold, skirt: PAL.blue, pauldron: PAL.steel, strap: PAL.leather, cape: PAL.red,
     weapon: WEAPONS.sword, smear: ramp('#6890d8 #98c8f8 #d8f0fc #ffffff'), chest: 8.2, thick: 1.06, ...HEADS.mane(PAL.hairBr, PAL.gold), set: () => ({ ...COMMON(140, [-22, 66]), ...SLASH(), ...HERO_EXTRA() }) },
-  tuzmago: { skin: PAL.pale, legs: PAL.red, boots: PAL.leather, top: PAL.red, sleeve: PAL.red, bracer: PAL.gold, hand: PAL.pale, robe: PAL.red, trim: PAL.gold, belt: PAL.gold, thick: .86, chest: 7,
-    weapon: WEAPONS.staff, smear: ramp('#c03818 #f07820 #fcc840 #fffcd0'), ...HEADS.long(PAL.hairRed), set: () => ({ ...COMMON(168, [6, 70]), ...SLASH(), ...HERO_EXTRA() }) },
+  tuzmago: { skin: PAL.skin, legs: PAL.red, boots: PAL.leather, top: PAL.red, sleeve: PAL.red, bracer: PAL.gold, hand: PAL.skin, robe: PAL.red, trim: PAL.gold, belt: PAL.gold, thick: .98, chest: 7.8,
+    weapon: WEAPONS.staff, smear: ramp('#c03818 #f07820 #fcc840 #fffcd0'), ...HEADS.bald(PAL.beard), set: () => ({ ...COMMON(168, [6, 70]), ...SLASH(), ...HERO_EXTRA() }) },
   fejvadasz: { skin: PAL.skin, legs: PAL.dark, boots: PAL.leather, top: PAL.teal, sleeve: PAL.dark, bracer: PAL.leather, belt: PAL.leather, buckle: PAL.steel, strap: PAL.leather, cape: PAL.teal, thick: .92,
     weapon: WEAPONS.knife, offhand: WEAPONS.knife.paint, smear: ramp('#2c8cb0 #60c8dc #b8f4f0 #ffffff'), ...HEADS.hood(PAL.teal, PAL.dark), set: () => ({ ...COMMON(100, [-10, 72]), ...SLASH(), ...HERO_EXTRA() }) },
   ork: { skin: PAL.ork, legs: PAL.leather, boots: PAL.leather, top: PAL.ork, style: 'bare', belt: PAL.leather, skirt: PAL.leather, bracer: PAL.leather, strap: PAL.iron, hunch: 9, chest: 8.4, thick: 1.08, noNeck: true,
@@ -982,7 +985,7 @@ class Player extends Actor {
         const moving = ix || iz; this.play(this.mount ? 'ride' : moving ? (this.running ? 'run' : 'walk') : 'idle');
         if (this.mount) { this.mount.moving = moving ? (this.running ? 'run' : 'walk') : null; if (this.running) this.ram(); }
         else if (this.running && this.t % 9 === 0) w.fx.dust(this.x - this.face * 6, this.z, 2);
-        if (this.take('magic')) { if (this.run.vials > 0) { this.set('charge', this.mount ? 'ride' : 'cast'); this.charge = 1; Sound.play('charge', 1); } else { Sound.play('noMana'); w.fx.text(this.x, this.z, 60, 'NO MANA', '#78a8f0'); } }
+        if (this.take('magic')) { if (this.run.vials > 0) { this.set('charge', this.mount ? 'ride' : 'cast'); this.charge = 1; Sound.play('charge', 1); } else { Sound.play('noMana'); w.fx.text(this.x, this.z, 60, 'NINCS MANA', '#78a8f0'); } }
         else if (this.take('attack')) this.attack(iz);
         else if (this.take('jump')) this.jump(ix);
         break;
@@ -1174,7 +1177,7 @@ class Gnome extends Actor {
     const dx = this.goal.x - this.x, dz = this.goal.z - this.z, l = Math.hypot(dx, dz), sp = 1.75; this.face = sgn(dx); this.x += dx / l * sp; this.z += dz / l * sp * .7; this.play('run'); this.clampLane();
   }
   takeHit(hit) {
-    const w = this.world, n = Math.min(this.loot, hit.knock ? 2 : 1); this.loot -= n; this.flash = 5; Sound.play('squeal'); w.fx.text(this.x, this.z, 44, pick(['OUCH!', 'EEK!', 'JAJ!', 'MINE!']), '#fcec90'); w.run.score += 50;
+    const w = this.world, n = Math.min(this.loot, hit.knock ? 2 : 1); this.loot -= n; this.flash = 5; Sound.play('squeal'); w.fx.text(this.x, this.z, 44, pick(['JAJ!', 'AÚ!', 'HÉ!', 'AZ ENYÉM!']), '#fcec90'); w.run.score += 50;
     for (let i = 0; i < n; i++) { w.pickups.push(new Pickup(w, this.kind === 'blue' ? 'vial' : 'food', this.x, this.z, 24, rand(-1.4, 1.4))); w.lootDropped++; }
     this.goal = null; this.rest = 0; if (hit.knock) this.knock(hit.dir, 2.6); else { this.set('hurt', 'hurt'); this.stun = 14; this.vx = hit.dir * 1.4; }
   }
@@ -1188,7 +1191,7 @@ class Mount {
   anim() { return this.state === 'breath' ? 'breath' : this.state === 'flee' ? 'run' : this.moving || 'idle'; }
   frame(a) { if (this.state === 'breath') return this.t < this.def.windup ? 0 : 1 + (this.t >> 2 & 1); return Math.floor(this.animT * a.fps / 60) % a.n; }
   sync(r) { this.x = r.x; this.z = r.z; this.face = r.face; }
-  release() { this.moving = null; this.loyalty--; this.set(this.loyalty <= 0 ? 'flee' : 'idle'); if (this.loyalty <= 0) { this.world.fx.text(this.x, this.z, 60, 'IT FLED!', '#f8b050'); Sound.play('roar'); } }
+  release() { this.moving = null; this.loyalty--; this.set(this.loyalty <= 0 ? 'flee' : 'idle'); if (this.loyalty <= 0) { this.world.fx.text(this.x, this.z, 60, 'ELSZÖKÖTT!', '#f8b050'); Sound.play('roar'); } }
   startBreath(team, aim) { if (this.cd > 0 || this.state !== 'idle') return false; this.team = team; this.aim = aim; this.moving = null; this.extra = team === 'enemy' ? 20 : 0; this.set('breath'); this.seen = new Set(); return true; }
   update() {
     this.t++; this.animT++; if (this.cd > 0) this.cd--; const w = this.world, d = this.def;
@@ -1212,7 +1215,7 @@ class Mount {
   }
   drawShadow(g, cam) { drawShadow(g, Math.round(this.x - cam), Math.round(this.z), 27); }
   draw(g, cam) { const n = this.anim(), a = Assets.anim(this.def.sprite, n); Assets.draw(g, this.def.sprite, n, this.frame(a), this.x - cam, this.z, { flip: this.face < 0 });
-    if (!this.rider && this.state === 'idle') { const p = this.world.player; if (Math.abs(p.x - this.x) < 80 && !p.mount && this.world.time % 40 < 28) Font.draw(g, 'MOUNT', this.x - cam, this.z - 74, '#fcec90', { align: .5 }); } }
+    if (!this.rider && this.state === 'idle') { const p = this.world.player; if (Math.abs(p.x - this.x) < 80 && !p.mount && this.world.time % 40 < 28) Font.draw(g, 'NYEREGBE!', this.x - cam, this.z - 74, '#fcec90', { align: .5 }); } }
 }
 
 class Projectile {
@@ -1253,7 +1256,7 @@ class Pickup {
   }
   collect(p) {
     const r = p.run, w = this.world; this.gone = true; r.score += 50; w.collected[this.kind]++;
-    if (this.kind === 'vial') { const full = r.vials >= p.def.vialMax; r.vials = Math.min(p.def.vialMax, r.vials + 1); w.fx.text(this.x, this.z, 30, full ? 'MP MAX' : '+1 MP', '#78c8fc'); Sound.play('vial'); w.fx.burst(this.x, this.z, 8, 10, ['#ffffff', '#78c8fc', '#4068c8'], 1.8); }
+    if (this.kind === 'vial') { const full = r.vials >= p.def.vialMax; r.vials = Math.min(p.def.vialMax, r.vials + 1); w.fx.text(this.x, this.z, 30, full ? 'MP TELE' : '+1 MP', '#78c8fc'); Sound.play('vial'); w.fx.burst(this.x, this.z, 8, 10, ['#ffffff', '#78c8fc', '#4068c8'], 1.8); }
     else { p.hp = r.ep = Math.min(p.def.ep, r.ep + 12); r.fp = Math.min(p.def.fp, r.fp + 24); w.fx.text(this.x, this.z, 30, '+ÉP', '#88f070'); Sound.play('food'); }
   }
   drawShadow(g, cam) { drawShadow(g, Math.round(this.x - cam), Math.round(this.z), 5); }
@@ -1300,10 +1303,10 @@ class CampDirector {
       p.play('down'); if (t % 70 === 10) { w.fx.text(p.x - 26, p.z, 14, 'ZZZ', '#a8c0f0'); Sound.play('snore'); }
       if (t === 40) { this.thief = new Gnome(w, 'blue', { x: 410, z: laneZ(.62), face: -1, loot: 6, life: 9999 }); w.gnomes.push(this.thief); this.thief.update = () => {}; }
       const th = this.thief; if (th) { th.animT++; if (t < 215) { th.play('walk'); th.x = Math.max(168, th.x - (t % 40 < 26 ? 2.1 : 0)); if (t % 40 >= 26) th.animT = 0; } }
-      if (t === 215) { this.stolen = Math.min(3, w.run.vials); w.run.vials -= this.stolen; w.fx.text(p.x, p.z, 34, this.stolen ? `-${this.stolen} MP!` : 'HEE HEE!', '#fc7060'); Sound.play('squeal'); th.loot += this.stolen; }
+      if (t === 215) { this.stolen = Math.min(3, w.run.vials); w.run.vials -= this.stolen; w.fx.text(p.x, p.z, 34, this.stolen ? `-${this.stolen} MP!` : 'HIHIHI!', '#fc7060'); Sound.play('squeal'); th.loot += this.stolen; }
       if (t === 250) { this.phase = 'wake'; this.t = 0; }
     } else if (this.phase === 'wake') {
-      if (t === 0) { p.set('getup', 'getup'); p.getupInv = 0; Sound.play('ok'); w.fx.text(p.x, p.z, 64, 'TOLVAJ! THIEF!', '#fcec90'); delete this.thief.update; this.thief.face = 1; this.thief.goal = { x: 330, z: laneZ(.3) }; this.thief.life = this.left; }
+      if (t === 0) { p.set('getup', 'getup'); p.getupInv = 0; Sound.play('ok'); w.fx.text(p.x, p.z, 64, 'TOLVAJ!', '#fcec90'); delete this.thief.update; this.thief.face = 1; this.thief.goal = { x: 330, z: laneZ(.3) }; this.thief.life = this.left; }
       if (t === 30) { for (const [k, x, l] of [['blue', 410, .2], ['green', -20, .8], ['blue', -40, .4]]) w.gnomes.push(new Gnome(w, k, { x, z: laneZ(l), life: this.left, loot: 5 })); this.phase = 'bonus'; }
     } else if (this.phase === 'bonus') {
       this.left--; if (this.left <= 0 || (this.left < CAMP.bonusFrames - 90 && !w.gnomes.length)) { this.phase = 'tally'; this.t = 0; for (const n of w.gnomes) n.life = 0; Sound.play('ok'); }
@@ -1313,7 +1316,7 @@ class CampDirector {
 
 /* == 10. SPELLS ============================================================ */
 const SPELL_COLS = { thunder: ['#ffffff', '#fcf890', '#80a8f8', '#3848b0'], fire: ['#fffce0', '#fcd848', '#f07828', '#982018'], frost: ['#ffffff', '#c8f8fc', '#60b8e8', '#285898'] };
-const SPELL_NAMES = { thunder: ['SPARK', 'STORMCALL', 'WRATH OF THE SKY'], fire: ['EMBER', 'FLAME RING', 'FIRESTORM', 'HELLFIRE', 'DRAGONFIRE'], frost: ['CHILL', 'ICE FANGS', 'WHITEOUT', 'BREATH OF WINTER'] };
+const SPELL_NAMES = { thunder: ['SZIKRA', 'VIHARHÍVÁS', 'AZ ÉG HARAGJA'], fire: ['PARÁZS', 'LÁNGGYŰRŰ', 'TŰZVIHAR', 'POKOLTŰZ', 'SÁRKÁNYTŰZ'], frost: ['DERMESZTÉS', 'JÉGAGYARAK', 'HÓVIHAR', 'A TÉL LEHELETE'] };
 /* The world freezes while an elemental front rolls out from the caster across the whole
    screen. Higher levels (more vials spent) mean more fronts, denser effects, more damage. */
 class Spell {
@@ -1441,17 +1444,17 @@ function drawHud(g, w) {
   Font.draw(g, 'FP', 38, 26, '#f0c860'); drawBar(g, 52, 27, 74, r.fp, h.fp, ['#785018', '#d89830', '#fce070']);
   const lvl = p.state === 'charge' ? p.charge : p.maxLevel(), spend = p.state === 'charge' ? h.levels[p.charge - 1] : 0; Font.draw(g, 'MP', 38, 35, '#78b8fc');
   for (let i = 0; i < h.vialMax; i++) { const x = 52 + i * 8, on = i < r.vials, use = on && i >= r.vials - spend; g.fillStyle = '#140c1c'; g.fillRect(x - 1, 35, 8, 8); g.fillStyle = on ? (use && w.time & 4 ? '#ffffff' : '#4080f0') : '#282840'; g.fillRect(x, 36, 6, 6); if (on) { g.fillStyle = '#a8d8fc'; g.fillRect(x + 1, 37, 2, 2); } if (h.levels.includes(i + 1)) { g.fillStyle = '#fcd848'; g.fillRect(x + 5, 44, 1, 2); g.fillRect(x + 4, 45, 1, 1); } }
-  if (lvl) Font.draw(g, 'LV' + lvl, 55 + h.vialMax * 8, 35, '#fcec90');
+  if (lvl) Font.draw(g, lvl + '. SZINT', 55 + h.vialMax * 8, 35, '#fcec90');
   Font.draw(g, String(r.score).padStart(6, '0'), VIEW.w - 6, 5, '#ffffff', { align: 1 });
-  if (Sound.muted) Font.draw(g, 'MUTED', VIEW.w - 6, 16, '#a08898', { align: 1 });
-  if (w.combo > 1) { const pop = w.comboT > CONFIG.comboWindow - 5; Font.draw(g, w.combo + ' HITS', VIEW.w - 8, 20, w.combo > 9 ? '#fc7840' : '#fcec90', { sc: pop ? 2 : 1, align: 1 }); }
+  if (Sound.muted) Font.draw(g, 'NÉMÍTVA', VIEW.w - 6, 16, '#a08898', { align: 1 });
+  if (w.combo > 1) { const pop = w.comboT > CONFIG.comboWindow - 5; Font.draw(g, w.combo + ' TALÁLAT', VIEW.w - 8, 20, w.combo > 9 ? '#fc7840' : '#fcec90', { sc: pop ? 2 : 1, align: 1 }); }
   if (w.boss && w.boss.state !== 'intro') { Font.draw(g, w.boss.def.name, VIEW.w / 2, 193, '#f0a0f0', { align: .5 }); drawBar(g, 62, 204, 260, w.boss.hp, w.boss.maxHp, ['#401058', '#9038c0', '#e080f8']); }
   else if (w.lastHit && w.lastHitT > 0 && w.lastHit.maxHp) { const e = w.lastHit, x = VIEW.w - 106; Font.draw(g, e.def.name, VIEW.w - 6, 42, '#ffffff', { align: 1 }); drawBar(g, x, 52, 100, e.hp, e.maxHp, ['#701828', '#d03038', '#f87860']); }
-  const d = w.director; if (d.goT > 0 && d.goT % 30 < 20 || (d.cleared && !w.boss && w.stage.id !== 'camp' && w.time % 40 < 26)) { Font.draw(g, 'GO', VIEW.w - 44, 88, '#fcec60', { sc: 2, align: .5 }); g.fillStyle = '#140c1c'; for (let i = -8; i <= 8; i++) g.fillRect(VIEW.w - 28, 95 + i, 18 - Math.abs(i) * 2 + 1, 1); g.fillStyle = '#fc9830'; for (let i = -6; i <= 6; i++) g.fillRect(VIEW.w - 27, 95 + i, 14 - Math.abs(i) * 2, 1); }
-  if (d.phase === 'bonus') { Font.draw(g, 'GET YOUR POTIONS BACK!', VIEW.w / 2, 54, '#fcec90', { align: .5 }); Font.draw(g, Math.ceil(d.left / 60), VIEW.w / 2, 66, d.left < 240 && w.time & 8 ? '#fc6040' : '#ffffff', { sc: 2, align: .5 }); }
-  if (d.phase === 'tally') { Font.draw(g, 'REST WELL, HERO', VIEW.w / 2, 58, '#fcec90', { sc: 2, align: .5 }); Font.draw(g, `VIALS ${w.collected.vial}   FOOD ${w.collected.food}   WOUNDS MENDED`, VIEW.w / 2, 82, '#ffffff', { align: .5 }); }
+  const d = w.director; if (d.goT > 0 && d.goT % 30 < 20 || (d.cleared && !w.boss && w.stage.id !== 'camp' && w.time % 40 < 26)) { Font.draw(g, 'TOVÁBB', VIEW.w - 74, 88, '#fcec60', { sc: 2, align: .5 }); g.fillStyle = '#140c1c'; for (let i = -8; i <= 8; i++) g.fillRect(VIEW.w - 28, 95 + i, 18 - Math.abs(i) * 2 + 1, 1); g.fillStyle = '#fc9830'; for (let i = -6; i <= 6; i++) g.fillRect(VIEW.w - 27, 95 + i, 14 - Math.abs(i) * 2, 1); }
+  if (d.phase === 'bonus') { Font.draw(g, 'SZEREZD VISSZA A VARÁZSITALOKAT!', VIEW.w / 2, 54, '#fcec90', { align: .5 }); Font.draw(g, Math.ceil(d.left / 60), VIEW.w / 2, 66, d.left < 240 && w.time & 8 ? '#fc6040' : '#ffffff', { sc: 2, align: .5 }); }
+  if (d.phase === 'tally') { Font.draw(g, 'PIHENJ, HŐS!', VIEW.w / 2, 58, '#fcec90', { sc: 2, align: .5 }); Font.draw(g, `VARÁZSITAL: ${w.collected.vial}   ÉTEL: ${w.collected.food}   SEBEID GYÓGYULNAK`, VIEW.w / 2, 82, '#ffffff', { align: .5 }); }
   if (w.banner > 0) { const k = clamp(Math.min(w.banner, 150 - w.banner) / 16, 0, 1), o = Math.round((1 - k) * 260); Font.draw(g, w.stage.title, VIEW.w / 2 - o, 78, '#fcec90', { sc: 3, align: .5 }); if (w.stage.name) Font.draw(g, w.stage.name, VIEW.w / 2 + o, 106, '#ffffff', { align: .5 }); }
-  if (w.stage.id === 'ruins' && w.time > 170 && w.time < 700 && w.banner <= 0) Font.draw(g, w.time < 430 ? 'J ATTACK   K JUMP   L MAGIC (HOLD)' : 'DOUBLE-TAP A DIRECTION TO RUN', VIEW.w / 2, 56, '#ffffff', { align: .5 });
+  if (w.stage.id === 'ruins' && w.time > 170 && w.time < 700 && w.banner <= 0) Font.draw(g, w.time < 430 ? 'J TÁMADÁS   K UGRÁS   L MÁGIA (TARTSD)' : 'FUTÁS: NYOMD MEG AZ IRÁNYT KÉTSZER GYORSAN', VIEW.w / 2, 56, '#ffffff', { align: .5 });
 }
 
 /* == 12. SCENES & LOOP ===================================================== */
@@ -1472,8 +1475,8 @@ const Scenes = {
       const f = (k, n) => Math.floor(t * Assets.anim(k, n).fps / 60) % Assets.anim(k, n).n; drawShadow(g, 192, 186, 28);
       Assets.draw(g, 'drakeFire', 'walk', f('drakeFire', 'walk'), 192, 186); Assets.draw(g, 'tuzmago', 'ride', f('tuzmago', 'ride'), 191, 159);
       drawShadow(g, 104, 192, 14); Assets.draw(g, 'harcos', 'walk', f('harcos', 'walk'), 104, 192); drawShadow(g, 280, 192, 13); Assets.draw(g, 'fejvadasz', 'walk', f('fejvadasz', 'walk'), 280, 192);
-      drawLogo(g, 32, t); Font.draw(g, 'STEEL, SPELL AND DRAKE', VIEW.w / 2, 70, '#fcd8a0', { align: .5 }); if (t % 60 < 40) Font.draw(g, 'PRESS ENTER', VIEW.w / 2, 94, '#ffffff', { align: .5 });
-      Font.draw(g, 'WASD/ARROWS MOVE  J ATTACK  K JUMP  L MAGIC', VIEW.w / 2, 203, '#e8d0c0', { align: .5 }); },
+      drawLogo(g, 32, t); Font.draw(g, 'ACÉL, VARÁZSLAT ÉS SÁRKÁNY', VIEW.w / 2, 70, '#fcd8a0', { align: .5 }); if (t % 60 < 40) Font.draw(g, 'NYOMJ ENTERT', VIEW.w / 2, 94, '#ffffff', { align: .5 });
+      Font.draw(g, 'WASD/NYILAK MOZGÁS  J TÁMADÁS  K UGRÁS  L MÁGIA', VIEW.w / 2, 203, '#e8d0c0', { align: .5 }); },
   }),
   select: () => ({
     t: 0, i: 0, picked: 0,
@@ -1483,15 +1486,15 @@ const Scenes = {
       if (Input.pressed.pause) Game.go('title'); else if (this.t > 10 && Input.confirm()) { this.picked = 1; Sound.play('ok'); Sound.play(HEROES[HERO_IDS[this.i]].element); }
     },
     draw(g) {
-      drawBackdrop(g, 'camp', 60); g.fillStyle = 'rgba(8,4,20,.5)'; g.fillRect(0, 0, VIEW.w, VIEW.h); Font.draw(g, 'CHOOSE YOUR HERO', VIEW.w / 2, 4, '#fcec90', { align: .5 });
+      drawBackdrop(g, 'camp', 60); g.fillStyle = 'rgba(8,4,20,.5)'; g.fillRect(0, 0, VIEW.w, VIEW.h); Font.draw(g, 'VÁLASSZ HŐST', VIEW.w / 2, 4, '#fcec90', { align: .5 });
       HERO_IDS.forEach((id, k) => { const h = HEROES[id], x = 72 + k * 120, on = k === this.i, c = SPELL_COLS[h.element];
         g.fillStyle = on ? '#e8a030' : '#40304c'; g.fillRect(x - 54, 14, 108, 123); g.fillStyle = on ? '#30203c' : '#1c1428'; g.fillRect(x - 53, 15, 106, 121); if (on) { g.fillStyle = c[3]; for (let y = 0; y < 26; y++) if (y % 2 || y > 14) g.fillRect(x - 53, 110 + y, 106, 1); }
         let a = 'idle', f = 0; const A = n => Assets.anim(h.sprite, n); if (on && this.picked) { a = 'cast'; f = 1 + (this.t >> 2 & 1); } else if (on) { const c = this.t % 130; if (c > 70 && c < 118) { const q = c - 70, m = ['atk1', 'atk2', 'atk3'][q / 16 | 0]; a = m; f = (q % 16) / 4 | 0; } else f = Math.floor(this.t * 5 / 60) % A('idle').n; }
         g.save(); g.beginPath(); g.rect(x - 53, 15, 106, 121); g.clip(); if (!on) g.globalAlpha = .55; drawShadow(g, x - 6, 131, 24); Assets.draw(g, h.sprite, a, f, x - 6, 132, { scale: 2 }); g.restore();
         Font.draw(g, h.name, x, 140, on ? '#ffffff' : '#907c90', { align: .5 }); });
-      const h = HEROES[HERO_IDS[this.i]]; Font.draw(g, `${h.cls} / ${h.en}`, VIEW.w / 2, 155, '#fcec90', { align: .5 }); Font.draw(g, h.blurb, VIEW.w / 2, 166, '#ffffff', { align: .5 });
-      [['ÉP', h.ep, 50, ['#701828', '#d03038', '#f87860']], ['FP', h.fp, 65, ['#785018', '#d89830', '#fce070']], ['MP', h.vialMax, 9, ['#182868', '#4080f0', '#a8d8fc']], ['SPD', h.speed - .9, .75, ['#185030', '#38a058', '#90e080']]].forEach(([n, v, m, c], k) => { const x = 40 + k * 82; Font.draw(g, n, x, 183, '#d8c8d8'); drawBar(g, x + 21, 184, 44, v, m, c); });
-      Font.draw(g, 'LEFT/RIGHT CHOOSE   J OR ENTER CONFIRM', VIEW.w / 2, 202, '#a898b0', { align: .5 });
+      const h = HEROES[HERO_IDS[this.i]]; Font.draw(g, h.cls, VIEW.w / 2, 155, '#fcec90', { align: .5 }); Font.draw(g, h.blurb, VIEW.w / 2, 166, '#ffffff', { align: .5 });
+      [['ÉP', h.ep, 50, ['#701828', '#d03038', '#f87860']], ['FP', h.fp, 65, ['#785018', '#d89830', '#fce070']], ['MP', h.vialMax, 9, ['#182868', '#4080f0', '#a8d8fc']], ['GYO', h.speed - .9, .75, ['#185030', '#38a058', '#90e080']]].forEach(([n, v, m, c], k) => { const x = 40 + k * 82; Font.draw(g, n, x, 183, '#d8c8d8'); drawBar(g, x + 21, 184, 44, v, m, c); });
+      Font.draw(g, 'BALRA/JOBBRA: VÁLASZTÁS   J/ENTER: INDULÁS', VIEW.w / 2, 202, '#a898b0', { align: .5 });
     },
   }),
   play: () => ({
@@ -1501,19 +1504,19 @@ const Scenes = {
       const w = this.world; w.update();
       if (w.result && !Game.fading) { if (w.result === 'dead') Game.go('over'); else if (Game.leg + 1 >= ROUTE.length) Game.go('victory'); else { Game.leg++; Game.checkpoint = { ...Game.run }; Game.go('play'); } }
     },
-    draw(g) { this.world.draw(g); if (this.paused) { g.fillStyle = 'rgba(8,4,20,.7)'; g.fillRect(0, 0, VIEW.w, VIEW.h); Font.draw(g, 'PAUSED', VIEW.w / 2, 40, '#fcec90', { sc: 3, align: .5 });
-      ['WASD / ARROWS   MOVE, DOUBLE-TAP TO RUN', 'J / Z   ATTACK, TAP FOR COMBO', 'K / X / SPACE   JUMP, THEN J FOR AIR SLASH', 'L / C   HOLD TO CHARGE MAGIC, RELEASE TO CAST', 'J NEAR A DRAKE TO MOUNT   K TO DISMOUNT', 'MOUNTED: J BREATH, HOLD UP/DOWN TO AIM', 'M MUTE   B SHOW HITBOXES   P RESUME'].forEach((s, i) => Font.draw(g, s, VIEW.w / 2, 82 + i * 15, '#ffffff', { align: .5 })); } },
+    draw(g) { this.world.draw(g); if (this.paused) { g.fillStyle = 'rgba(8,4,20,.7)'; g.fillRect(0, 0, VIEW.w, VIEW.h); Font.draw(g, 'SZÜNET', VIEW.w / 2, 40, '#fcec90', { sc: 3, align: .5 });
+      ['WASD / NYILAK   MOZGÁS, KÉTSZER GYORSAN: FUTÁS', 'J / Z   TÁMADÁS, ISMÉTELVE KOMBÓ', 'K / X / SZÓKÖZ   UGRÁS, KÖZBEN J: LÉGI CSAPÁS', 'L / C   TARTVA: VARÁZSLAT TÖLTÉSE, ELENGEDVE: ELSÜTÉS', 'J SÁRKÁNY MELLETT: FELSZÁLLÁS   K: LESZÁLLÁS', 'NYEREGBEN: J LEHELET, FEL/LE TARTVA: CÉLZÁS', 'M NÉMÍTÁS   B TALÁLATI ZÓNÁK   P FOLYTATÁS'].forEach((s, i) => Font.draw(g, s, VIEW.w / 2, 82 + i * 15, '#ffffff', { align: .5 })); } },
   }),
   over: () => ({
     t: 0, enter() { Sound.music('title'); },
     update() { if (++this.t < 40) return; if (Input.confirm()) { const c = Game.checkpoint, h = HEROES[c.hero]; Game.run = { ...c, lives: CONFIG.lives, ep: h.ep, fp: h.fp, vials: Math.max(3, c.vials), score: 0, continues: c.continues + 1 }; Game.checkpoint = { ...Game.run }; Game.go('play'); } else if (Input.pressed.pause) Game.go('title'); },
-    draw(g) { g.fillStyle = '#100818'; g.fillRect(0, 0, VIEW.w, VIEW.h); Font.draw(g, 'YOU HAVE FALLEN', VIEW.w / 2, 56, '#d03038', { sc: 3, align: .5 }); Assets.draw(g, HEROES[Game.run.hero].sprite, 'down', 0, VIEW.w / 2, 134); Font.draw(g, 'SCORE ' + Game.run.score, VIEW.w / 2, 148, '#ffffff', { align: .5 }); if (this.t > 40 && this.t % 60 < 42) Font.draw(g, 'ENTER: CONTINUE THIS STAGE   ESC: TITLE', VIEW.w / 2, 172, '#fcec90', { align: .5 }); },
+    draw(g) { g.fillStyle = '#100818'; g.fillRect(0, 0, VIEW.w, VIEW.h); Font.draw(g, 'ELESTÉL', VIEW.w / 2, 56, '#d03038', { sc: 3, align: .5 }); Assets.draw(g, HEROES[Game.run.hero].sprite, 'down', 0, VIEW.w / 2, 134); Font.draw(g, 'PONTSZÁM: ' + Game.run.score, VIEW.w / 2, 148, '#ffffff', { align: .5 }); if (this.t > 40 && this.t % 60 < 42) Font.draw(g, 'ENTER: PÁLYA ÚJRA   ESC: FŐMENÜ', VIEW.w / 2, 172, '#fcec90', { align: .5 }); },
   }),
   victory: () => ({
     t: 0, enter() { Sound.music('march'); }, update() { if (++this.t > 90 && Input.confirm()) Game.go('title'); },
-    draw(g) { const r = Game.run, h = HEROES[r.hero]; drawBackdrop(g, 'ruins', 80 + this.t * .25); g.fillStyle = 'rgba(16,6,28,.35)'; g.fillRect(0, 0, VIEW.w, VIEW.h); Font.draw(g, 'VICTORY', VIEW.w / 2, 26, '#fcec90', { sc: 4, align: .5 }); Font.draw(g, 'THE OBSIDIAN KNIGHT IS NO MORE.', VIEW.w / 2, 66, '#ffffff', { align: .5 });
+    draw(g) { const r = Game.run, h = HEROES[r.hero]; drawBackdrop(g, 'ruins', 80 + this.t * .25); g.fillStyle = 'rgba(16,6,28,.35)'; g.fillRect(0, 0, VIEW.w, VIEW.h); Font.draw(g, 'GYŐZELEM', VIEW.w / 2, 26, '#fcec90', { sc: 4, align: .5 }); Font.draw(g, 'OPTIMUS MINE NINCS TÖBBÉ.', VIEW.w / 2, 66, '#ffffff', { align: .5 });
       drawShadow(g, 192, 170, 16); Assets.draw(g, h.sprite, 'cast', 1 + (this.t >> 3 & 1), 192, 170); drawShadow(g, 270, 176, 27); Assets.draw(g, 'drakeStorm', 'idle', (this.t / 12 | 0) % 4, 270, 176, { flip: true });
-      Font.draw(g, 'SCORE ' + r.score, VIEW.w / 2, 182, '#ffffff', { align: .5 }); if (this.t > 90 && this.t % 60 < 42) Font.draw(g, 'PRESS ENTER', VIEW.w / 2, 198, '#fcec90', { align: .5 }); },
+      Font.draw(g, 'PONTSZÁM: ' + r.score, VIEW.w / 2, 182, '#ffffff', { align: .5 }); if (this.t > 90 && this.t % 60 < 42) Font.draw(g, 'NYOMJ ENTERT', VIEW.w / 2, 198, '#fcec90', { align: .5 }); },
   }),
 };
 
@@ -1539,7 +1542,7 @@ window.GAME = Game;
   const canvas = document.getElementById('game'), g = canvas.getContext('2d'); g.imageSmoothingEnabled = false;
   function fit() { const d = window.devicePixelRatio || 1, s = Math.min(innerWidth * d / VIEW.w, innerHeight * d / VIEW.h), k = (s >= 1 ? Math.floor(s) : s) / d; canvas.style.width = VIEW.w * k + 'px'; canvas.style.height = VIEW.h * k + 'px'; }   // whole device pixels only
   addEventListener('resize', fit); fit();
-  g.fillStyle = '#08060c'; g.fillRect(0, 0, VIEW.w, VIEW.h); Font.draw(g, 'FORGING STEEL...', VIEW.w / 2, 100, '#e8a030', { align: .5 });
+  g.fillStyle = '#08060c'; g.fillRect(0, 0, VIEW.w, VIEW.h); Font.draw(g, 'KÉSZÜL AZ ACÉL...', VIEW.w / 2, 100, '#e8a030', { align: .5 });
   requestAnimationFrame(() => setTimeout(() => {
     bakeSprites(); bakeBackdrops(); Assets.loadOverrides(); Game.setScene('title'); canvas.focus();
     let last = performance.now(), acc = 0; const STEP = 1000 / 60;
