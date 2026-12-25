@@ -2,16 +2,46 @@
 <html lang="hu">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<meta name="theme-color" content="#08060c">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" type="image/png" href="icons/icon-192.png">
+<link rel="apple-touch-icon" href="icons/icon-192.png">
 <title>Golden Magus</title>
 <style>
   html,body{margin:0;height:100%;background:#08060c;overflow:hidden}
   body{display:flex;align-items:center;justify-content:center}
   canvas{display:block;image-rendering:pixelated;image-rendering:crisp-edges;image-rendering:pixelated;outline:none}
+  html,body{overscroll-behavior:none;touch-action:none;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;-webkit-tap-highlight-color:transparent}
+  [hidden]{display:none!important}
+  /* touch controls: shown only on touch devices */
+  #touch{position:fixed;inset:0;pointer-events:none;--l:env(safe-area-inset-left,0px);--r:env(safe-area-inset-right,0px);--b:env(safe-area-inset-bottom,0px);--t:env(safe-area-inset-top,0px)}
+  #zone{position:absolute;left:0;top:24%;bottom:0;width:46%;pointer-events:auto}
+  #stick{position:absolute;left:calc(var(--l) + 21vmin);top:76%;width:32vmin;height:32vmin;margin:-16vmin 0 0 -16vmin;border-radius:50%;background:rgba(20,12,28,.35);border:.7vmin solid rgba(232,160,48,.5);box-sizing:border-box}
+  #stick i{position:absolute;left:50%;top:50%;width:14vmin;height:14vmin;margin:-7vmin 0 0 -7vmin;border-radius:50%;background:rgba(252,236,144,.6);border:.6vmin solid rgba(20,12,28,.7);box-sizing:border-box}
+  #touch button{position:absolute;padding:0;border:0;background:none;opacity:.62;pointer-events:auto;touch-action:none}
+  #touch button::after{content:"";position:absolute;inset:-1.6vmin}
+  #touch button.on{opacity:1;transform:scale(.93)}
+  #touch button canvas{width:100%;height:100%;pointer-events:none}
+  #bAttack{right:calc(var(--r) + 4vmin);bottom:calc(var(--b) + 5vmin);width:26vmin;height:26vmin}
+  #bJump{right:calc(var(--r) + 33vmin);bottom:calc(var(--b) + 3vmin);width:21vmin;height:21vmin}
+  #bMagic{right:calc(var(--r) + 7vmin);bottom:calc(var(--b) + 34vmin);width:21vmin;height:21vmin}
+  #sys{position:absolute;top:calc(var(--t) + 1.5vmin);left:60%;transform:translateX(-50%);display:flex;gap:3vmin}
+  #touch #sys button{position:relative;width:11vmin;height:11vmin}
+  #touch.menu #zone,#touch.menu #stick,#touch.menu .act{display:none}
+  #touch.front #sys{left:auto;right:calc(var(--r) + 2vmin);transform:none;flex-direction:column}   /* menus: stacked in the side margin */
+  #rotate{display:none;position:fixed;inset:0;background:#08060c;color:#fcec90;font:bold 20px monospace;align-items:center;justify-content:center;text-align:center;padding:24px}
+  @media (orientation:portrait) and (pointer:coarse){#rotate{display:flex}}
 </style>
 </head>
 <body>
 <canvas id="game" width="384" height="216" tabindex="0" aria-label="Golden Magus, oldalnézetes verekedős játék"></canvas>
+<div id="touch" class="menu" hidden>
+  <div id="zone"></div><div id="stick"><i></i></div>
+  <button id="bAttack" class="act" aria-label="Támadás"></button><button id="bJump" class="act" aria-label="Ugrás"></button><button id="bMagic" class="act" aria-label="Mágia"></button>
+  <div id="sys"><button id="bPause" aria-label="Szünet"></button><button id="bMute" aria-label="Némítás"></button><button id="bFull" aria-label="Teljes képernyő"></button></div>
+</div>
+<div id="rotate">Fordítsd el a telefont!</div>
 <script>
 'use strict';
 /* ============================================================================
@@ -28,6 +58,7 @@
      8. ACTORS           Actor, Player, Enemy, Boss, Gnome, Mount, Projectile, Pickup
      9. DIRECTORS        WaveDirector (waves + attack tokens), CampDirector
     10. SPELLS           screen-clearing elemental waves
+    10b. TOUCH          on-screen stick and buttons (Android / tablets)
     11. WORLD & HUD      one playable stage, camera, draw order
     12. SCENES & LOOP    title / select / play / game over / victory
 
@@ -182,7 +213,7 @@ const Input = (() => {
   });
   addEventListener('keyup', e => held.delete(e.code));
   addEventListener('blur', () => { held.clear(); });
-  addEventListener('pointerdown', () => { if (onFirst) onFirst(); });
+  for (const ev of ['pointerdown', 'pointerup']) addEventListener(ev, () => { if (onFirst) onFirst(); });   // touch only unlocks audio on release
   function poll() {
     const now = new Set();
     for (const c of held) now.add(MAP[c]);
@@ -291,7 +322,8 @@ const Sound = (() => {
       nextT += sl; step++;
     }
   }
-  return { init, update, music,
+  const sleep = v => { if (ac) v ? ac.suspend() : ac.resume(); };
+  return { init, update, music, sleep,
     play(name, arg) { if (ac && ac.state === 'running' && !muted) SFX[name](arg); },
     toggle() { muted = !muted; if (ac) master.gain.value = muted ? 0 : .8; return muted; },
     get muted() { return muted; }, names: Object.keys(SFX) };
@@ -981,7 +1013,7 @@ class Player extends Actor {
   readInput() {
     for (const a in this.buf) { if (Input.pressed[a]) this.buf[a] = 9; else if (this.buf[a] > 0) this.buf[a]--; }
     const d = (Input.pressed.right ? 1 : 0) - (Input.pressed.left ? 1 : 0);
-    if (d) { if (this.tapDir === d && this.tapT > 0) this.running = d; this.tapDir = d; this.tapT = 15; }
+    if (d) { if (this.tapDir === d && this.tapT > 0) this.running = d; this.tapDir = d; this.tapT = Touch.on ? 26 : 15; }
     if (this.tapT > 0) this.tapT--;
     const held = (Input.down.right ? 1 : 0) - (Input.down.left ? 1 : 0); if (held !== this.running) this.running = 0;
   }
@@ -1055,7 +1087,7 @@ class Player extends Actor {
     const r = this.run, w = this.world; this.regenT = 0; this.flash = 6; this.flashCol = '#ff6048';
     let toEp = hit.crit ? hit.dmg : 0; const soak = Math.min(r.fp, hit.dmg - toEp); r.fp -= soak; toEp += hit.dmg - toEp - soak; this.hp = r.ep = Math.max(0, r.ep - toEp);
     w.fx.text(this.x, this.z, 58, hit.dmg, toEp ? '#ff5040' : '#f8b050'); if (hit.crit) w.fx.text(this.x, this.z, 70, 'TÚLÜTÉS!', '#ff5040');
-    Sound.play('hurt'); this.chain++; this.chainT = 70;
+    Sound.play('hurt'); Touch.buzz(hit.knock ? 60 : 25); this.chain++; this.chainT = 70;
     if (this.mount && !hit.knock && this.chain < 2 && this.hp > 0) return;
     if (hit.knock || this.hp <= 0 || this.y > 0 || this.chain >= 3 || this.mount) { this.chain = 0; if (this.hp <= 0) { Sound.play('die'); w.fx.shake(6); } this.knock(hit.dir, hit.push); }
     else { this.set('hurt', 'hurt'); this.stun = 17; this.vx = hit.dir * hit.push; this.face = -hit.dir; }
@@ -1374,6 +1406,51 @@ class Spell {
   }
 }
 
+/* == 10b. TOUCH ============================================================ */
+/* Feeds the same abstract actions as the keyboard, so gameplay code never knows the difference.
+   The stick is floating: it re-centres wherever the left thumb lands. */
+const Touch = (() => {
+  const el = id => document.getElementById(id), root = el('touch'), stick = el('stick'), knob = stick.firstElementChild, zone = el('zone');
+  let on = false, id = null, ox = 0, oy = 0; const cur = {};
+  const dir = (a, v) => { if (!!cur[a] === v) return; cur[a] = v; Input.hold(a, v); if (v) Input.press(a); };
+  function steer(dx, dy) { const l = Math.hypot(dx, dy), live = l > 10, ax = Math.abs(dx), ay = Math.abs(dy);   // eight-way with a small dead zone
+    dir('left', live && dx < 0 && ax > ay * .42); dir('right', live && dx > 0 && ax > ay * .42); dir('up', live && dy < 0 && ay > ax * .42); dir('down', live && dy > 0 && ay > ax * .42); }
+  function centre() { id = null; steer(0, 0); knob.style.transform = ''; stick.style.left = stick.style.top = ''; }
+  function release() { centre(); for (const a of ['attack', 'jump', 'magic']) Input.hold(a, false); root.querySelectorAll('.on').forEach(b => b.classList.remove('on')); }
+  function enable(v) { if (on === v) return; on = v; root.hidden = !v; release(); dispatchEvent(new Event('resize')); }
+  zone.addEventListener('pointerdown', e => { if (id !== null) return; e.preventDefault(); id = e.pointerId; try { zone.setPointerCapture(id); } catch (_) {} ox = e.clientX; oy = e.clientY; stick.style.left = ox + 'px'; stick.style.top = oy + 'px'; });
+  zone.addEventListener('pointermove', e => { if (e.pointerId !== id) return; const R = stick.offsetWidth * .38; let dx = e.clientX - ox, dy = e.clientY - oy; const l = Math.hypot(dx, dy);
+    if (l > R) { ox += dx * (1 - R / l); oy += dy * (1 - R / l); dx *= R / l; dy *= R / l; stick.style.left = ox + 'px'; stick.style.top = oy + 'px'; }   // base trails the thumb, so reversing is instant
+    knob.style.transform = `translate(${dx}px,${dy}px)`; steer(dx, dy); });
+  for (const ev of ['pointerup', 'pointercancel']) zone.addEventListener(ev, e => { if (e.pointerId === id) centre(); });
+  function button(name, action) {
+    const b = el(name), up = () => { b.classList.remove('on'); Input.hold(action, false); };
+    b.addEventListener('pointerdown', e => { e.preventDefault(); try { b.setPointerCapture(e.pointerId); } catch (_) {} b.classList.add('on'); Input.press(action); Input.hold(action, true); });
+    for (const ev of ['pointerup', 'pointercancel']) b.addEventListener(ev, up);
+  }
+  button('bAttack', 'attack'); button('bJump', 'jump'); button('bMagic', 'magic'); button('bPause', 'pause'); button('bMute', 'mute');
+  const canFull = !!document.documentElement.requestFullscreen; el('bFull').hidden = !canFull;
+  async function fullscreen(want) { if (!canFull) return; try { if (want) { await document.documentElement.requestFullscreen({ navigationUI: 'hide' }); await screen.orientation.lock('landscape'); } else await document.exitFullscreen(); } catch (_) { /* refused or unsupported: the game works either way */ } }
+  el('bFull').addEventListener('click', () => fullscreen(!document.fullscreenElement));
+  function face(name, size, col, paint) { const [c, g] = makeCanvas(size, size), r = size / 2; for (let y = 0; y < size; y++) { const k = Math.sqrt(r * r - (y + .5 - r) ** 2) | 0; g.fillStyle = '#140c1c'; g.fillRect(r - k, y, k * 2, 1); if (y > 1 && y < size - 2) { const q = Math.sqrt((r - 2) ** 2 - (y + .5 - r) ** 2) | 0; g.fillStyle = y < size * .3 ? col[2] : y < size * .72 ? col[1] : col[0]; g.fillRect(r - q, y, q * 2, 1); } } paint(g, r); c.style.imageRendering = 'pixelated'; el(name).appendChild(c); }
+  face('bAttack', 44, ['#701828', '#a82838', '#d85048'], (g, r) => { g.fillStyle = '#140c1c'; for (let i = -1; i < 14; i++) g.fillRect(r - 7 + i, 17 - i, 4, 4); g.fillStyle = '#f0f8ff'; for (let i = 0; i < 13; i++) g.fillRect(r - 6 + i, 17 - i, 2, 2); g.fillStyle = '#fcd848'; g.fillRect(r - 7, 13, 2, 2); g.fillRect(r - 5, 15, 2, 2); g.fillRect(r - 3, 17, 2, 2); Font.draw(g, 'TÁMAD', r, 28, '#ffffff', { align: .5 }); });
+  face('bJump', 38, ['#184828', '#287840', '#50b060'], (g, r) => { g.fillStyle = '#ffffff'; for (let i = 0; i < 7; i++) g.fillRect(r - 1 - i, 6 + i, i * 2 + 2, 1); g.fillRect(r - 3, 13, 6, 4); Font.draw(g, 'UGRIK', r, 24, '#ffffff', { align: .5 }); });
+  face('bMagic', 38, ['#182868', '#2c48a8', '#5080e0'], (g, r) => { drawIcon(g, 'vial', r - 4, 6); Font.draw(g, 'MÁGIA', r, 24, '#ffffff', { align: .5 }); });
+  const grey = ['#282034', '#403450', '#64547c'];
+  face('bPause', 22, grey, g => { g.fillStyle = '#ffffff'; g.fillRect(7, 6, 3, 10); g.fillRect(12, 6, 3, 10); });
+  face('bMute', 22, grey, g => { g.fillStyle = '#ffffff'; g.fillRect(5, 9, 3, 4); for (let i = 0; i < 4; i++) g.fillRect(8 + i, 8 - i, 1, 6 + i * 2); g.fillRect(14, 8, 1, 6); g.fillRect(16, 6, 1, 10); });
+  face('bFull', 22, grey, g => { g.fillStyle = '#ffffff'; for (const [x, y, sx, sy] of [[6, 6, 1, 1], [15, 6, -1, 1], [6, 15, 1, -1], [15, 15, -1, -1]]) for (let i = 0; i < 4; i++) { g.fillRect(x + i * sx, y, 1, 1); g.fillRect(x, y + i * sy, 1, 1); } });
+  addEventListener('pointerdown', e => { if (e.pointerType === 'touch') enable(true); }, true);
+  addEventListener('keydown', () => enable(false));
+  addEventListener('contextmenu', e => { if (on) e.preventDefault(); });
+  if (matchMedia('(pointer: coarse)').matches && navigator.maxTouchPoints > 0) enable(true);
+  return { get on() { return on; }, enable, release, fullscreen,
+    text: (keys, touch) => on ? touch : keys,
+    buzz: ms => { if (on && navigator.vibrate) navigator.vibrate(ms); },
+    get blocked() { return on && innerHeight > innerWidth; },                    // portrait: the rotate notice is up
+    sync(playing, showPause, front) { root.classList.toggle('front', front); if (root.classList.contains('menu') === playing) { root.classList.toggle('menu', !playing); release(); } el('bPause').hidden = !showPause; } };
+})();
+
 /* == 11. WORLD & HUD ======================================================= */
 /* One playable stage. Owns every entity; scenes only see `result`. */
 class World {
@@ -1467,7 +1544,7 @@ function drawHud(g, w) {
   if (d.phase === 'bonus') { Font.draw(g, 'SZEREZD VISSZA A VARÁZSITALOKAT!', VIEW.w / 2, 54, '#fcec90', { align: .5 }); Font.draw(g, Math.ceil(d.left / 60), VIEW.w / 2, 66, d.left < 240 && w.time & 8 ? '#fc6040' : '#ffffff', { sc: 2, align: .5 }); }
   if (d.phase === 'tally') { Font.draw(g, 'PIHENJ, HŐS!', VIEW.w / 2, 58, '#fcec90', { sc: 2, align: .5 }); Font.draw(g, `VARÁZSITAL: ${w.collected.vial}   ÉTEL: ${w.collected.food}   SEBEID GYÓGYULNAK`, VIEW.w / 2, 82, '#ffffff', { align: .5 }); }
   if (w.banner > 0) { const k = clamp(Math.min(w.banner, 150 - w.banner) / 16, 0, 1), o = Math.round((1 - k) * 260); Font.draw(g, w.stage.title, VIEW.w / 2 - o, 78, '#fcec90', { sc: 3, align: .5 }); if (w.stage.name) Font.draw(g, w.stage.name, VIEW.w / 2 + o, 106, '#ffffff', { align: .5 }); }
-  if (w.stage.id === 'ruins' && w.time > 170 && w.time < 700 && w.banner <= 0) Font.draw(g, w.time < 430 ? 'J TÁMADÁS   K UGRÁS   L MÁGIA (TARTSD)' : 'FUTÁS: NYOMD MEG AZ IRÁNYT KÉTSZER GYORSAN', VIEW.w / 2, 56, '#ffffff', { align: .5 });
+  if (w.stage.id === 'ruins' && w.time > 170 && w.time < 700 && w.banner <= 0) Font.draw(g, w.time < 430 ? Touch.text('J TÁMADÁS   K UGRÁS   L MÁGIA (TARTSD)', 'BAL HÜVELYK: MOZGÁS   MÁGIA: TARTSD NYOMVA') : Touch.text('FUTÁS: NYOMD MEG AZ IRÁNYT KÉTSZER GYORSAN', 'FUTÁS: HÚZD AZ IRÁNYT KÉTSZER GYORSAN'), VIEW.w / 2, 56, '#ffffff', { align: .5 });
 }
 
 /* == 12. SCENES & LOOP ===================================================== */
@@ -1488,8 +1565,8 @@ const Scenes = {
       const f = (k, n) => Math.floor(t * Assets.anim(k, n).fps / 60) % Assets.anim(k, n).n; drawShadow(g, 192, 186, 28);
       Assets.draw(g, 'drakeFire', 'walk', f('drakeFire', 'walk'), 192, 186); Assets.draw(g, 'tuzmago', 'ride', f('tuzmago', 'ride'), 191, 159);
       drawShadow(g, 104, 192, 14); Assets.draw(g, 'harcos', 'walk', f('harcos', 'walk'), 104, 192); drawShadow(g, 280, 192, 13); Assets.draw(g, 'fejvadasz', 'walk', f('fejvadasz', 'walk'), 280, 192);
-      drawLogo(g, 32, t); Font.draw(g, 'ACÉL, VARÁZSLAT ÉS SÁRKÁNY', VIEW.w / 2, 70, '#fcd8a0', { align: .5 }); if (t % 60 < 40) Font.draw(g, 'NYOMJ ENTERT', VIEW.w / 2, 94, '#ffffff', { align: .5 });
-      Font.draw(g, 'WASD/NYILAK MOZGÁS  J TÁMADÁS  K UGRÁS  L MÁGIA', VIEW.w / 2, 203, '#e8d0c0', { align: .5 }); },
+      drawLogo(g, 32, t); Font.draw(g, 'ACÉL, VARÁZSLAT ÉS SÁRKÁNY', VIEW.w / 2, 70, '#fcd8a0', { align: .5 }); if (t % 60 < 40) Font.draw(g, Touch.text('NYOMJ ENTERT', 'ÉRINTSD MEG A KÉPERNYŐT'), VIEW.w / 2, 94, '#ffffff', { align: .5 });
+      Font.draw(g, Touch.text('WASD/NYILAK MOZGÁS  J TÁMADÁS  K UGRÁS  L MÁGIA', 'BAL OLDAL: MOZGÁS   JOBB OLDAL: GOMBOK'), VIEW.w / 2, 203, '#e8d0c0', { align: .5 }); },
   }),
   select: () => ({
     t: 0, i: 0, picked: 0,
@@ -1498,6 +1575,7 @@ const Scenes = {
       const d = (Input.pressed.right ? 1 : 0) - (Input.pressed.left ? 1 : 0); if (d) { this.i = (this.i + d + 3) % 3; Sound.play('move'); }
       if (Input.pressed.pause) Game.go('title'); else if (this.t > 10 && Input.confirm()) { this.picked = 1; Sound.play('ok'); Sound.play(HEROES[HERO_IDS[this.i]].element); }
     },
+    tap(x) { const k = clamp(Math.floor((x - 12) / 120), 0, 2); if (this.picked) return; if (k === this.i) Input.press('start'); else { this.i = k; Sound.play('move'); } },
     draw(g) {
       drawBackdrop(g, 'camp', 60); g.fillStyle = 'rgba(8,4,20,.5)'; g.fillRect(0, 0, VIEW.w, VIEW.h); Font.draw(g, 'VÁLASSZ HŐST', VIEW.w / 2, 4, '#fcec90', { align: .5 });
       HERO_IDS.forEach((id, k) => { const h = HEROES[id], x = 72 + k * 120, on = k === this.i, c = SPELL_COLS[h.element];
@@ -1507,7 +1585,7 @@ const Scenes = {
         Font.draw(g, h.name, x, 140, on ? '#ffffff' : '#907c90', { align: .5 }); });
       const h = HEROES[HERO_IDS[this.i]]; Font.draw(g, h.cls, VIEW.w / 2, 155, '#fcec90', { align: .5 }); Font.draw(g, h.blurb, VIEW.w / 2, 166, '#ffffff', { align: .5 });
       [['ÉP', h.ep, 50, ['#701828', '#d03038', '#f87860']], ['FP', h.fp, 65, ['#785018', '#d89830', '#fce070']], ['MP', h.vialMax, 9, ['#182868', '#4080f0', '#a8d8fc']], ['GYO', h.speed - .9, .75, ['#185030', '#38a058', '#90e080']]].forEach(([n, v, m, c], k) => { const x = 40 + k * 82; Font.draw(g, n, x, 183, '#d8c8d8'); drawBar(g, x + 21, 184, 44, v, m, c); });
-      Font.draw(g, 'BALRA/JOBBRA: VÁLASZTÁS   J/ENTER: INDULÁS', VIEW.w / 2, 202, '#a898b0', { align: .5 });
+      Font.draw(g, Touch.text('BALRA/JOBBRA: VÁLASZTÁS   J/ENTER: INDULÁS', 'ÉRINTSD MEG A HŐST, INDULÁSHOZ MÉG EGYSZER'), VIEW.w / 2, 202, '#a898b0', { align: .5 });
     },
   }),
   play: () => ({
@@ -1518,18 +1596,18 @@ const Scenes = {
       if (w.result && !Game.fading) { if (w.result === 'dead') Game.go('over'); else if (Game.leg + 1 >= ROUTE.length) Game.go('victory'); else { Game.leg++; Game.checkpoint = { ...Game.run }; Game.go('play'); } }
     },
     draw(g) { this.world.draw(g); if (this.paused) { g.fillStyle = 'rgba(8,4,20,.7)'; g.fillRect(0, 0, VIEW.w, VIEW.h); Font.draw(g, 'SZÜNET', VIEW.w / 2, 40, '#fcec90', { sc: 3, align: .5 });
-      ['WASD / NYILAK   MOZGÁS, KÉTSZER GYORSAN: FUTÁS', 'J / Z   TÁMADÁS, ISMÉTELVE KOMBÓ', 'K / X / SZÓKÖZ   UGRÁS, KÖZBEN J: LÉGI CSAPÁS', 'L / C   TARTVA: VARÁZSLAT TÖLTÉSE, ELENGEDVE: ELSÜTÉS', 'J SÁRKÁNY MELLETT: FELSZÁLLÁS   K: LESZÁLLÁS', 'NYEREGBEN: J LEHELET, FEL/LE TARTVA: CÉLZÁS', 'M NÉMÍTÁS   B TALÁLATI ZÓNÁK   P FOLYTATÁS'].forEach((s, i) => Font.draw(g, s, VIEW.w / 2, 82 + i * 15, '#ffffff', { align: .5 })); } },
+      Touch.text(['WASD / NYILAK   MOZGÁS, KÉTSZER GYORSAN: FUTÁS', 'J / Z   TÁMADÁS, ISMÉTELVE KOMBÓ', 'K / X / SZÓKÖZ   UGRÁS, KÖZBEN J: LÉGI CSAPÁS', 'L / C   TARTVA: VARÁZSLAT TÖLTÉSE, ELENGEDVE: ELSÜTÉS', 'J SÁRKÁNY MELLETT: FELSZÁLLÁS   K: LESZÁLLÁS', 'NYEREGBEN: J LEHELET, FEL/LE TARTVA: CÉLZÁS', 'M NÉMÍTÁS   B TALÁLATI ZÓNÁK   P FOLYTATÁS'], ['BAL HÜVELYK: MOZGÁS, KÉTSZER GYORSAN: FUTÁS', 'TÁMAD: ISMÉTELVE KOMBÓ', 'UGRIK, KÖZBEN TÁMAD: LÉGI CSAPÁS', 'MÁGIA: TARTVA TÖLTÖD, ELENGEDVE ELSÜL', 'SÁRKÁNY MELLETT TÁMAD: FELSZÁLLÁS   UGRIK: LESZÁLLÁS', 'NYEREGBEN TÁMAD: LEHELET, FEL/LE: CÉLZÁS', 'ÉRINTSD MEG A KÉPERNYŐT A FOLYTATÁSHOZ']).forEach((s, i) => Font.draw(g, s, VIEW.w / 2, 82 + i * 15, '#ffffff', { align: .5 })); } },
   }),
   over: () => ({
     t: 0, enter() { Sound.music('title'); },
     update() { if (++this.t < 40) return; if (Input.confirm()) { const c = Game.checkpoint, h = HEROES[c.hero]; Game.run = { ...c, lives: CONFIG.lives, ep: h.ep, fp: h.fp, vials: Math.max(3, c.vials), score: 0, continues: c.continues + 1 }; Game.checkpoint = { ...Game.run }; Game.go('play'); } else if (Input.pressed.pause) Game.go('title'); },
-    draw(g) { g.fillStyle = '#100818'; g.fillRect(0, 0, VIEW.w, VIEW.h); Font.draw(g, 'ELESTÉL', VIEW.w / 2, 56, '#d03038', { sc: 3, align: .5 }); Assets.draw(g, HEROES[Game.run.hero].sprite, 'down', 0, VIEW.w / 2, 134); Font.draw(g, 'PONTSZÁM: ' + Game.run.score, VIEW.w / 2, 148, '#ffffff', { align: .5 }); if (this.t > 40 && this.t % 60 < 42) Font.draw(g, 'ENTER: PÁLYA ÚJRA   ESC: FŐMENÜ', VIEW.w / 2, 172, '#fcec90', { align: .5 }); },
+    draw(g) { g.fillStyle = '#100818'; g.fillRect(0, 0, VIEW.w, VIEW.h); Font.draw(g, 'ELESTÉL', VIEW.w / 2, 56, '#d03038', { sc: 3, align: .5 }); Assets.draw(g, HEROES[Game.run.hero].sprite, 'down', 0, VIEW.w / 2, 134); Font.draw(g, 'PONTSZÁM: ' + Game.run.score, VIEW.w / 2, 148, '#ffffff', { align: .5 }); if (this.t > 40 && this.t % 60 < 42) Font.draw(g, Touch.text('ENTER: PÁLYA ÚJRA   ESC: FŐMENÜ', 'ÉRINTÉS: PÁLYA ÚJRA   SZÜNET GOMB: FŐMENÜ'), VIEW.w / 2, 172, '#fcec90', { align: .5 }); },
   }),
   victory: () => ({
     t: 0, enter() { Sound.music('march'); }, update() { if (++this.t > 90 && Input.confirm()) Game.go('title'); },
     draw(g) { const r = Game.run, h = HEROES[r.hero]; drawBackdrop(g, 'ruins', 80 + this.t * .25); g.fillStyle = 'rgba(16,6,28,.35)'; g.fillRect(0, 0, VIEW.w, VIEW.h); Font.draw(g, 'GYŐZELEM', VIEW.w / 2, 26, '#fcec90', { sc: 4, align: .5 }); Font.draw(g, 'OPTIMUS MINE NINCS TÖBBÉ.', VIEW.w / 2, 66, '#ffffff', { align: .5 });
       drawShadow(g, 192, 170, 16); Assets.draw(g, h.sprite, 'cast', 1 + (this.t >> 3 & 1), 192, 170); drawShadow(g, 270, 176, 27); Assets.draw(g, 'drakeStorm', 'idle', (this.t / 12 | 0) % 4, 270, 176, { flip: true });
-      Font.draw(g, 'PONTSZÁM: ' + r.score, VIEW.w / 2, 182, '#ffffff', { align: .5 }); if (this.t > 90 && this.t % 60 < 42) Font.draw(g, 'NYOMJ ENTERT', VIEW.w / 2, 198, '#fcec90', { align: .5 }); },
+      Font.draw(g, 'PONTSZÁM: ' + r.score, VIEW.w / 2, 182, '#ffffff', { align: .5 }); if (this.t > 90 && this.t % 60 < 42) Font.draw(g, Touch.text('NYOMJ ENTERT', 'ÉRINTSD MEG A KÉPERNYŐT'), VIEW.w / 2, 198, '#fcec90', { align: .5 }); },
   }),
 };
 
@@ -1547,20 +1625,26 @@ const Game = {
     this.scene.draw(g);
     if (this.fading) { const k = this.fadeT < 18 ? this.fadeT / 18 : (36 - this.fadeT) / 18, n = Math.ceil(k * 12); g.fillStyle = '#08060c'; for (let y = 0; y < VIEW.h; y += 12) g.fillRect(0, y, VIEW.w, n); }  // venetian wipe
   },
+  /* A tap or click on the picture, in game pixels. During play only the pause screen reacts. */
+  tap(x, y) { if (this.fading || !this.scene) return; if (this.scene.tap) this.scene.tap(x, y); else if (this.sceneName !== 'play' || this.scene.paused) Input.press('start'); },
   exportSheet: Assets.exportSheet,
 };
 window.GAME = Game;
 
 (function boot() {
   const canvas = document.getElementById('game'), g = canvas.getContext('2d'); g.imageSmoothingEnabled = false;
-  function fit() { const d = window.devicePixelRatio || 1, s = Math.min(innerWidth * d / VIEW.w, innerHeight * d / VIEW.h), k = (s >= 1 ? Math.floor(s) : s) / d; canvas.style.width = VIEW.w * k + 'px'; canvas.style.height = VIEW.h * k + 'px'; }   // whole device pixels only
+  function fit() { const d = window.devicePixelRatio || 1, s = Math.min(innerWidth * d / VIEW.w, innerHeight * d / VIEW.h), k = (s >= 1 && !Touch.on ? Math.floor(s) : s) / d; canvas.style.width = VIEW.w * k + 'px'; canvas.style.height = VIEW.h * k + 'px'; }   // whole device pixels on desktop; phones fill the screen
   addEventListener('resize', fit); fit();
+  canvas.addEventListener('click', e => { const r = canvas.getBoundingClientRect(); if (Touch.on && Game.sceneName === 'title' && !document.fullscreenElement) Touch.fullscreen(true); Game.tap((e.clientX - r.left) / r.width * VIEW.w, (e.clientY - r.top) / r.height * VIEW.h); });
+  document.addEventListener('visibilitychange', () => { const away = document.hidden; Sound.sleep(away); if (away) { Touch.release(); if (Game.sceneName === 'play' && !Game.fading) Game.scene.paused = true; } });   // calls, app switching
+  if ('serviceWorker' in navigator && isSecureContext && location.protocol.startsWith('http')) navigator.serviceWorker.register('sw.js').catch(() => {});   // offline play
   g.fillStyle = '#08060c'; g.fillRect(0, 0, VIEW.w, VIEW.h); Font.draw(g, 'KÉSZÜL AZ ACÉL...', VIEW.w / 2, 100, '#e8a030', { align: .5 });
   requestAnimationFrame(() => setTimeout(() => {
     bakeSprites(); bakeBackdrops(); Assets.loadOverrides(); Game.setScene('title'); canvas.focus();
     let last = performance.now(), acc = 0; const STEP = 1000 / 60;
     (function loop(now) {
-      requestAnimationFrame(loop); Sound.update(); if (Game.manual) return;
+      requestAnimationFrame(loop); Sound.update(); if (Game.manual) return; if (Touch.blocked) { last = now; return; }
+      Touch.sync(Game.sceneName === 'play' && !Game.scene.paused, Game.sceneName === 'play' || Game.sceneName === 'over', Game.sceneName !== 'play');
       acc = Math.min(acc + (now - last), STEP * 5); last = now; let stepped = false;
       while (acc >= STEP - .5) { Game.step(); acc -= STEP; stepped = true; } if (stepped) Game.render(g);
     })(last);
